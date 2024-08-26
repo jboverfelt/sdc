@@ -1,0 +1,13 @@
+image: alpine/edge
+packages:
+  - go
+  - golangci-lint
+sources:
+  - https://git.sr.ht/~jboverfelt/sdc
+tasks:
+  - build: |
+      cd sdc
+      go build
+  - lint: |
+      cd sdc
+      golangci-lint run

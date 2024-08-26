@@ -1,0 +1,58 @@
+package main
+
+import (
+	"encoding/binary"
+	"fmt"
+	"os"
+
+	"go.bug.st/serial"
+)
+
+const CIVAddress = 0x94
+const BR = 19200
+const SerialPort = "/dev/ic7300"
+
+var preamble = []byte{
+	// Constant preamble
+	0xFE, 0xFE, CIVAddress, 0xE0,
+	// DATA MOD specific values
+	0x1A, 0x05, 0x00, 0x67,
+}
+
+func check(err error) {
+	if err != nil {
+		panic(err)
+	}
+}
+
+func main() {
+	if len(os.Args) <= 1 {
+		fmt.Println("Usage: sdc [acc | usb]")
+		os.Exit(-1)
+	}
+
+	var cmd byte
+	switch os.Args[1] {
+	case "acc":
+		cmd = 0x01
+	case "usb":
+		cmd = 0x03
+	default:
+		fmt.Println("argument must be either 'acc' or 'usb'")
+		os.Exit(-1)
+	}
+
+	fullCmd := append(preamble, cmd, 0xFD)
+
+	mode := &serial.Mode{
+		BaudRate: BR,
+		DataBits: 8,
+	}
+
+	port, err := serial.Open(SerialPort, mode)
+	check(err)
+	defer port.Close()
+
+	err = binary.Write(port, binary.BigEndian, fullCmd)
+	check(err)
+}
