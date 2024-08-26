@@ -1,6 +1,6 @@
 module git.sr.ht/~jboverfelt/sdc
 
-go 1.23.0
+go 1.22.0
 
 require go.bug.st/serial v1.6.2
 
