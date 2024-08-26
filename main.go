@@ -19,6 +19,8 @@ var preamble = []byte{
 	0x1A, 0x05, 0x00, 0x67,
 }
 
+const end = 0xFD
+
 func check(err error) {
 	if err != nil {
 		panic(err)
@@ -31,18 +33,7 @@ func main() {
 		os.Exit(-1)
 	}
 
-	var cmd byte
-	switch os.Args[1] {
-	case "acc":
-		cmd = 0x01
-	case "usb":
-		cmd = 0x03
-	default:
-		fmt.Println("argument must be either 'acc' or 'usb'")
-		os.Exit(-1)
-	}
-
-	fullCmd := append(preamble, cmd, 0xFD)
+	fullCmd := genFullCmd(os.Args[1])
 
 	mode := &serial.Mode{
 		BaudRate: BR,
@@ -55,4 +46,20 @@ func main() {
 
 	err = binary.Write(port, binary.BigEndian, fullCmd)
 	check(err)
+}
+
+func genFullCmd(arg string) []byte {
+	var cmd byte
+
+	switch os.Args[1] {
+	case "acc":
+		cmd = 0x01
+	case "usb":
+		cmd = 0x03
+	default:
+		fmt.Println("argument must be either 'acc' or 'usb'")
+		os.Exit(-1)
+	}
+
+	return append(preamble, cmd, end)
 }
