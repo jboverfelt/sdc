@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/binary"
+	"errors"
 	"fmt"
 	"os"
 
@@ -33,7 +34,8 @@ func main() {
 		os.Exit(-1)
 	}
 
-	fullCmd := genFullCmd(os.Args[1])
+	fullCmd, err := genFullCmd(os.Args[1])
+	check(err)
 
 	mode := &serial.Mode{
 		BaudRate: BR,
@@ -48,7 +50,7 @@ func main() {
 	check(err)
 }
 
-func genFullCmd(arg string) []byte {
+func genFullCmd(arg string) ([]byte, error) {
 	var cmd byte
 
 	switch os.Args[1] {
@@ -57,9 +59,8 @@ func genFullCmd(arg string) []byte {
 	case "usb":
 		cmd = 0x03
 	default:
-		fmt.Println("argument must be either 'acc' or 'usb'")
-		os.Exit(-1)
+		return nil, errors.New("argument must be either 'acc' or 'usb'")
 	}
 
-	return append(preamble, cmd, end)
+	return append(preamble, cmd, end), nil
 }
