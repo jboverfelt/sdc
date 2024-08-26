@@ -53,7 +53,7 @@ func main() {
 func genFullCmd(arg string) ([]byte, error) {
 	var cmd byte
 
-	switch os.Args[1] {
+	switch arg {
 	case "acc":
 		cmd = 0x01
 	case "usb":
