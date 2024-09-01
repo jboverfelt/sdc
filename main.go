@@ -29,7 +29,7 @@ func check(err error) {
 }
 
 func main() {
-	if len(os.Args) <= 1 {
+	if len(os.Args) != 2 {
 		fmt.Println("Usage: sdc [acc | usb]")
 		os.Exit(-1)
 	}
