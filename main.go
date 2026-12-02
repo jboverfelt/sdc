@@ -44,7 +44,9 @@ func main() {
 
 	port, err := serial.Open(SerialPort, mode)
 	check(err)
-	defer port.Close()
+	defer func() {
+		_ = port.Close()
+	}()
 
 	err = binary.Write(port, binary.BigEndian, fullCmd)
 	check(err)
